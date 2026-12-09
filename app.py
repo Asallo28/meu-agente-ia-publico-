@@ -6,7 +6,7 @@ genai.configure(
     api_key=st.secrets["GEMINI_API_KEY"]
 )
 
-model = genai.GenerativeModel("gemini-3.8-flash")
+model = genai.GenerativeModel("gemini-3.8-flash-lite")
 
 st.set_page_config(
     page_title="Jarvis AI",
