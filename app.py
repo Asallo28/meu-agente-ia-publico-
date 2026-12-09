@@ -31,7 +31,7 @@ if prompt:
         st.write(prompt)
 
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="meta-llama/llama-3.1-8b-instruct:free",
         messages=st.session_state.messages
     )
 
