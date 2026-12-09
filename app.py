@@ -1,55 +1,69 @@
 import streamlit as st
 import google.generativeai as genai
 
-# Configura Gemini
+# Configuração
 genai.configure(
     api_key=st.secrets["GEMINI_API_KEY"]
 )
 
-model = genai.GenerativeModel("gemini-3.8-flash")
+model = genai.GenerativeModel(
+    "gemini-3.8-flash"
+)
 
+# Página
 st.set_page_config(
     page_title="Jarvis AI",
-    page_icon="🤖"
+    page_icon="🤖",
+    layout="centered"
 )
 
 st.title("🤖 Jarvis AI")
 
+# Histórico limitado
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-for msg in st.session_state.messages:
+# Exibe somente as últimas 20 mensagens
+for msg in st.session_state.messages[-20:]:
     with st.chat_message(msg["role"]):
-        st.write(msg["content"])
+        st.markdown(msg["content"])
 
-prompt = st.chat_input("Como posso ajudar?")
+# Entrada
+prompt = st.chat_input("Digite sua mensagem...")
 
 if prompt:
 
-    st.session_state.messages.append(
-        {
-            "role": "user",
-            "content": prompt
-        }
-    )
+    st.session_state.messages.append({
+        "role": "user",
+        "content": prompt
+    })
 
     with st.chat_message("user"):
-        st.write(prompt)
+        st.markdown(prompt)
 
-    try:
-        resposta = model.generate_content(prompt)
+    with st.chat_message("assistant"):
 
-        texto = resposta.text
+        with st.spinner("Pensando..."):
 
-        st.session_state.messages.append(
-            {
-                "role": "assistant",
-                "content": texto
-            }
-        )
+            try:
 
-        with st.chat_message("assistant"):
-            st.write(texto)
+                resposta = model.generate_content(
+                    prompt,
+                    generation_config={
+                        "temperature": 0.6,
+                        "max_output_tokens": 300
+                    }
+                )
 
-    except Exception as e:
-        st.error(str(e))
+                texto = resposta.text
+
+            except Exception as e:
+
+                texto = f"Erro: {e}"
+
+        st.markdown(texto)
+
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": texto
+    })
