@@ -32,7 +32,7 @@ if prompt:
         st.write(prompt)
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-20b:free",
+        model="mistralai/mistral-7b-instruct:free",
         messages=st.session_state.messages
     )
 
