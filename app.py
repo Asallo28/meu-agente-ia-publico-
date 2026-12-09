@@ -32,7 +32,7 @@ if prompt:
         st.write(prompt)
 
     response = client.chat.completions.create(
-        model="mistralai/mistral-7b-instruct:free",
+        model="openrouter/auto",
         messages=st.session_state.messages
     )
 
