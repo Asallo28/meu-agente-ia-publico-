@@ -2,7 +2,8 @@ import streamlit as st
 from openai import OpenAI
 
 client = OpenAI(
-    api_key=st.secrets["OPENAI_API_KEY"]
+    api_key=st.secrets["OPENROUTER_API_KEY"],
+    base_url="https://openrouter.ai/api/v1"
 )
 
 st.set_page_config(
@@ -43,4 +44,3 @@ if prompt:
 
     with st.chat_message("assistant"):
         st.write(resposta)
-
