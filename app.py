@@ -1,10 +1,12 @@
 import streamlit as st
-from openai import OpenAI
+import google.generativeai as genai
 
-client = OpenAI(
-    api_key=st.secrets["OPENROUTER_API_KEY"],
-    base_url="https://openrouter.ai/api/v1"
+# Configura Gemini
+genai.configure(
+    api_key=st.secrets["GEMINI_API_KEY"]
 )
+
+model = genai.GenerativeModel("gemini-2.0-flash")
 
 st.set_page_config(
     page_title="Jarvis AI",
@@ -25,22 +27,29 @@ prompt = st.chat_input("Como posso ajudar?")
 if prompt:
 
     st.session_state.messages.append(
-        {"role": "user", "content": prompt}
+        {
+            "role": "user",
+            "content": prompt
+        }
     )
 
     with st.chat_message("user"):
         st.write(prompt)
 
-    response = client.chat.completions.create(
-        model="openrouter/auto",
-        messages=st.session_state.messages
-    )
+    try:
+        resposta = model.generate_content(prompt)
 
-    resposta = response.choices[0].message.content
+        texto = resposta.text
 
-    st.session_state.messages.append(
-        {"role": "assistant", "content": resposta}
-    )
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": texto
+            }
+        )
 
-    with st.chat_message("assistant"):
-        st.write(resposta)
+        with st.chat_message("assistant"):
+            st.write(texto)
+
+    except Exception as e:
+        st.error(str(e))
